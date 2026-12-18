@@ -1,0 +1,6 @@
+{
+  "name": "GreenNest — Bàn Chải Tre Sinh Thái & Giải Pháp B2B",
+  "description": "Website giới thiệu bàn chải tre Moso sinh thái, mô phỏng khắc laser logo trực tiếp, ước tính giá sỉ B2B và đăng ký nhận mẫu thử dành cho khách sạn, resort và doanh nghiệp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

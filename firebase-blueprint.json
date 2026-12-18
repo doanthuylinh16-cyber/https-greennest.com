@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authenticated user UID granted access to the GreenNest Admin Portal",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Owner", "Admin"] },
+        "status": { "type": "string", "enum": ["active"] },
+        "addedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt"]
+    },
+    "AdminEmailAllowlist": {
+      "title": "AdminEmailAllowlist",
+      "description": "Allowlisted team member emails permitted to administer the store",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Owner", "Admin"] },
+        "status": { "type": "string", "enum": ["active"] },
+        "addedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "status", "createdAt"]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Access request submitted by a signed-in Google user for the Admin Portal",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "note": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "note", "status", "createdAt", "updatedAt"]
+    },
+    "StoreOrder": {
+      "title": "StoreOrder",
+      "description": "B2C retail/subscription order or B2B custom/Hotel Kit quote",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": {
+          "type": "string",
+          "enum": ["B2C Retail", "B2C Subscription", "B2B Hotel Kit", "B2B Custom"]
+        },
+        "customer": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "contact": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 250 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "totalVnd": { "type": "integer" },
+        "pointsEarned": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Mockup Sent", "In Production", "Delivered", "Cancelled"]
+        },
+        "internalNote": { "type": "string", "maxLength": 400 },
+        "cancelReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "type",
+        "customer",
+        "contact",
+        "address",
+        "summary",
+        "totalVnd",
+        "pointsEarned",
+        "status",
+        "internalNote",
+        "cancelReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerInquiry": {
+      "title": "CustomerInquiry",
+      "description": "Customer Q&A question, phone callback request, or order cancellation inquiry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["sdt", "qa", "cancel"] },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 60 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 600 },
+        "orderId": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["open", "contacted", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "category",
+        "customerName",
+        "phone",
+        "topic",
+        "message",
+        "orderId",
+        "status",
+        "adminReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductStatus": {
+      "title": "ProductStatus",
+      "description": "Public stock availability state for GreenNest products",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inStock": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "inStock", "updatedAt"]
+    },
+    "BlogPostStats": {
+      "title": "BlogPostStats",
+      "description": "Public engagement counter for GreenNest journal articles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "likes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "likes", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Active admin accounts keyed by Firebase Auth UID"
+    },
+    "/adminEmails/{emailId}": {
+      "schema": { "$ref": "#/entities/AdminEmailAllowlist" },
+      "description": "Allowlisted admin email records keyed by lowercase email"
+    },
+    "/accessRequests/{userId}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "Pending and processed access requests keyed by Firebase Auth UID"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/StoreOrder" },
+      "description": "B2C orders and B2B custom quotes"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CustomerInquiry" },
+      "description": "Customer phone callback, Q&A, and cancellation requests"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductStatus" },
+      "description": "Public product availability flags"
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPostStats" },
+      "description": "Public blog post like counts"
+    }
+  }
+}

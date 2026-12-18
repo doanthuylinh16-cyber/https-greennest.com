@@ -1,0 +1,299 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection check endpoint (no PII)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailDocId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 160 && id.matches('^[^/\\s]+@[^/\\s]+\\.[^/\\s]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerEmail() {
+      return isSignedIn() && request.auth.token.email == 'doanthuylinh16@gmail.com';
+    }
+
+    function isAdmin() {
+      return isOwnerEmail() || (
+        isSignedIn() && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          (request.auth.token.email is string &&
+            exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email)))
+        )
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'status', 'addedBy', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role in ['Owner', 'Admin'] &&
+        data.status == 'active' &&
+        (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 160)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminEmail(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'status', 'addedBy', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role in ['Owner', 'Admin'] &&
+        data.status == 'active' &&
+        (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 160)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAccessRequest(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'note', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'note', 'status', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.note is string && data.note.size() <= 300 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'type', 'customer', 'contact', 'address', 'summary',
+          'totalVnd', 'pointsEarned', 'status', 'internalNote', 'cancelReason',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'type', 'customer', 'contact', 'address', 'summary',
+          'totalVnd', 'pointsEarned', 'status', 'internalNote', 'cancelReason',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.type in ['B2C Retail', 'B2C Subscription', 'B2B Hotel Kit', 'B2B Custom'] &&
+        data.customer is string && data.customer.size() >= 1 && data.customer.size() <= 160 &&
+        data.contact is string && data.contact.size() <= 160 &&
+        data.address is string && data.address.size() <= 250 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+        data.totalVnd is int && data.totalVnd >= 0 && data.totalVnd <= 500000000 &&
+        data.pointsEarned is int && data.pointsEarned >= 0 && data.pointsEarned <= 500000 &&
+        data.status in ['Confirmed', 'Mockup Sent', 'In Production', 'Delivered', 'Cancelled'] &&
+        data.internalNote is string && data.internalNote.size() <= 400 &&
+        data.cancelReason is string && data.cancelReason.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'id', 'category', 'customerName', 'phone', 'topic',
+          'message', 'orderId', 'status', 'adminReply', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'category', 'customerName', 'phone', 'topic',
+          'message', 'orderId', 'status', 'adminReply', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.category in ['sdt', 'qa', 'cancel'] &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 60 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 180 &&
+        data.message is string && data.message.size() <= 600 &&
+        data.orderId is string && data.orderId.size() <= 40 &&
+        data.status in ['open', 'contacted', 'resolved'] &&
+        data.adminReply is string && data.adminReply.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductStatus(data) {
+      return data.keys().hasAll(['id', 'inStock', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'inStock', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.inStock is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBlogStats(data) {
+      return data.keys().hasAll(['id', 'likes', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'likes', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.likes is int && data.likes >= 0 && data.likes <= 10000000 &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Admins (UID-keyed)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming()) &&
+        incoming().uid == userId && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'status']);
+      allow delete: if isAdmin() && isValidId(userId) && existing().email != 'doanthuylinh16@gmail.com';
+    }
+
+    // 2. Allowlisted Admin Emails
+    match /adminEmails/{emailId} {
+      allow get: if isSignedIn() && isValidEmailDocId(emailId) &&
+        (request.auth.token.email == emailId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidEmailDocId(emailId) && isValidAdminEmail(incoming()) &&
+        incoming().email == emailId && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidEmailDocId(emailId) && isValidAdminEmail(incoming()) &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'status']);
+      allow delete: if isAdmin() && isValidEmailDocId(emailId) && emailId != 'doanthuylinh16@gmail.com';
+    }
+
+    // 3. Access Requests (UID-keyed)
+    match /accessRequests/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidAccessRequest(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(userId) && isValidAccessRequest(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'updatedAt'])) ||
+          (request.auth.uid == userId && existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['note', 'displayName', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 4. Orders & B2B Quotes (PII isolated to Admins for read/update/delete; public create allowed for storefront checkout)
+    match /orders/{orderId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().id == orderId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (incoming().status == 'Confirmed' && incoming().internalNote == '' && incoming().cancelReason == '')
+        );
+      allow update: if isAdmin() && isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().type == existing().type &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNote', 'cancelReason', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // 5. Customer Q&A, Phone Callback & Cancel Inquiries (PII isolated to Admins; public create allowed)
+    match /inquiries/{inquiryId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().id == inquiryId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (incoming().status == 'open' && incoming().adminReply == '')
+        );
+      allow update: if isAdmin() && isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().category == existing().category &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // 6. Product Stock Flags (Public read, Admin write)
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) &&
+        isValidProductStatus(incoming()) &&
+        incoming().id == productId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(productId) &&
+        isValidProductStatus(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['inStock', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // 7. Blog Post Likes (Public read & +/-1 like increment; Admin full manage)
+    match /blogPosts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if true;
+      allow create: if isValidId(postId) &&
+        isValidBlogStats(incoming()) &&
+        incoming().id == postId &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (postId in ['5-small-steps', 'bamboo-vs-plastic', 'how-to-dispose', 'how-subscription-works', 'green-tet-gifts'] &&
+            incoming().likes == 1)
+        );
+      allow update: if isValidId(postId) &&
+        isValidBlogStats(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt']) &&
+        (
+          isAdmin() ||
+          (incoming().likes == existing().likes + 1 || incoming().likes == existing().likes - 1)
+        );
+      allow delete: if isAdmin() && isValidId(postId);
+    }
+
+    // 8. System Seed Sentinel (Admin-only)
+    match /system/{docId} {
+      allow get: if isAdmin() && isValidId(docId);
+      allow create, update: if isAdmin() && isValidId(docId) &&
+        incoming().keys().hasAll(['seededAt']) &&
+        incoming().keys().hasOnly(['seededAt']) &&
+        incoming().seededAt == request.time;
+    }
+  }
+}
