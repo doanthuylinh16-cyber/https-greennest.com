@@ -98,7 +98,9 @@ const VALID_PAGES: PageId[] = [
 function getInitialPage(): PageId {
   if (typeof window === 'undefined') return 'home';
   const param = new URLSearchParams(window.location.search).get('page') as PageId | null;
-  return param && VALID_PAGES.includes(param) ? param : 'home';
+  if (param && VALID_PAGES.includes(param)) return param;
+  const pathSegment = window.location.pathname.replace(/^\/+|\/+$/g, '') as PageId;
+  return VALID_PAGES.includes(pathSegment) ? pathSegment : 'home';
 }
 
 export default function App() {

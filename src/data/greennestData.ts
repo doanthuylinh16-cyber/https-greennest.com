@@ -259,7 +259,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     readTimeEn: '3 min read',
     readTimeVi: '3 phút đọc',
     date: '2026-01-05',
-    author: 'Khánh An · CMO',
+    author: 'Lê Ngọc · CMO',
     excerptEn:
       'You do not need an overnight zero-waste makeover. Start with five practical swaps—starting with your toothbrush, swabs, and shampoo bottle.',
     excerptVi:
@@ -286,7 +286,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     readTimeEn: '4 min read',
     readTimeVi: '4 phút đọc',
     date: '2026-01-07',
-    author: 'Lê Ngọc · COO',
+    author: 'Khánh An · COO',
     excerptEn:
       'Why GreenNest calls our brushes “plastic-reducing” rather than “100% plastic-free”—and why honest labeling about nylon bristles matters.',
     excerptVi:
@@ -313,7 +313,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     readTimeEn: '2 min read',
     readTimeVi: '2 phút đọc',
     date: '2026-01-09',
-    author: 'Lê Ngọc · COO',
+    author: 'Khánh An · COO',
     excerptEn:
       'A 60-second guide: pull out the nylon bristles with pliers, compost or reuse the bamboo handle, and recycle the paper box.',
     excerptVi:
@@ -503,24 +503,24 @@ export const TEAM_MEMBERS = [
       'Định hướng chiến lược tổng thể, kết nối đối tác khách sạn tại Hà Nội và gắn kết mảng gói định kỳ B2C với hợp đồng Hotel Kit.',
   },
   {
-    name: 'Lê Ngọc',
+    name: 'Khánh An',
     role: 'Chief Operating Officer (COO)',
-    focusEn: 'Bamboo Sourcing, Unit Economics & Fulfillment',
-    focusVi: 'Nguồn cung xưởng tre, Giá thành & Vận hành giao nhận',
+    focusEn: 'Business Model, Pricing & Operations Fulfillment',
+    focusVi: 'Mô hình kinh doanh, Chốt bảng giá & Vận hành',
     bioEn:
-      'Oversees domestic bamboo workshop partnerships, quality control, plastic-free recycled box packaging, and 10–14 day B2B fulfillment.',
+      'Designs the 8-element business model, finalizes B2C/B2B pricing, and oversees domestic bamboo sourcing, plastic-free packaging, and fulfillment.',
     bioVi:
-      'Quản lý liên kết xưởng tre trong nước, kiểm soát chất lượng, đóng gói hộp giấy tái chế không nhựa và tiến độ giao hàng 10–14 ngày.',
+      'Xây dựng 8 yếu tố mô hình kinh doanh, chốt bảng giá B2C/B2B và điều phối nguồn cung xưởng tre, đóng gói không nhựa cùng vận hành giao nhận.',
   },
   {
-    name: 'Khánh An',
+    name: 'Lê Ngọc',
     role: 'Chief Marketing Officer (CMO)',
-    focusEn: 'Brand Identity, Content & Small Green Steps Campaign',
-    focusVi: 'Nhận diện thương hiệu, Nội dung & Chiến dịch Small Green Steps',
+    focusEn: 'SWOT, Brand Identity & Small Green Steps Campaign',
+    focusVi: 'Phân tích SWOT, Nhận diện thương hiệu & Chiến dịch',
     bioEn:
-      'Stewards the GreenNest visual identity (bird’s nest emblem, 6-color palette, Lexend & Nunito) and directs the 4-week Small Green Steps launch.',
+      'Leads SWOT analysis, stewards the GreenNest visual identity (bird’s nest emblem, 6-color palette, Lexend & Nunito), and directs the 4-week Small Green Steps launch.',
     bioVi:
-      'Phát triển bộ nhận diện thương hiệu GreenNest (logo tổ chim, 6 màu, Lexend & Nunito) và điều phối chiến dịch 4 tuần Small Green Steps.',
+      'Phụ trách phân tích SWOT, phát triển bộ nhận diện thương hiệu GreenNest (logo tổ chim, 6 màu, Lexend & Nunito) và điều phối chiến dịch Small Green Steps.',
   },
   {
     name: 'Yến Linh',

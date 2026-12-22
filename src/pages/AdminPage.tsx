@@ -375,10 +375,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 setAuthError('');
                 try {
                   await onSignInGoogle();
-                } catch {
-                  setAuthError(
-                    'Không thể mở cửa sổ đăng nhập Google. Vui lòng cho phép popup trên trình duyệt.',
-                  );
+                } catch (err: unknown) {
+                  const code =
+                    typeof err === 'object' && err !== null && 'code' in err
+                      ? String((err as { code?: unknown }).code ?? '')
+                      : '';
+                  const msg = err instanceof Error ? err.message : '';
+                  if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+                    const host =
+                      typeof window !== 'undefined' ? window.location.hostname : 'domain hiện tại';
+                    setAuthError(
+                      `Tên miền "${host}" chưa được thêm vào Authentication → Settings → Authorized domains của Firebase project operating-faculty-c6t0w.`,
+                    );
+                  } else {
+                    setAuthError(
+                      'Không thể mở cửa sổ đăng nhập Google. Vui lòng cho phép popup trên trình duyệt.',
+                    );
+                  }
                 }
               }}
               className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-7 py-3 rounded-full bg-[#2D4739] text-white text-sm font-semibold hover:bg-[#4A6B3E] transition-colors cursor-pointer"
